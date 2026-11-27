@@ -49,27 +49,47 @@ class QueryBuilder {
     this.table = table;
   }
 
+  // el fields se define como un fields de la clase QueryBuilder
+  //y retorna el campo
   select(...fields: string[]): QueryBuilder {
-    throw new Error('Method not implemented.');
+    this.fields = fields
+    return this;
   }
 
-  where(condition: string): QueryBuilder {
-    throw new Error('Method not implemented.');
+
+   where(condition: string): QueryBuilder {
+    this.conditions.push(condition);
+    return this;
   }
 
   orderBy(field: string, direction: 'ASC' | 'DESC' = 'ASC'): QueryBuilder {
-    throw new Error('Method not implemented.');
+    this.orderFields.push(`order by ${field} ${direction}`)
+    return this;
   }
 
   limit(count: number): QueryBuilder {
-    throw new Error('Method not implemented.');
+    this.limitCount = count ;
+    return this;
   }
 
-  execute(): string {
-    // Select id, name, email from users where age > 18 and country = 'Cri' order by name ASC limit 10;
-    throw new Error('Method not implemented.');
+
+    execute(): string {
+    const fields = this.fields.length > 0 ? this.fields.join(','): '*';
+    const whereClause = 
+    this.conditions.length > 0 ? `WHERE ${ this.conditions.join(' AND ')}`: ' ';
+
+    const orderByClause = this.orderFields.length > 0
+    ? ` ${this.orderFields.join(', ')}`
+    : ' ';
+
+    const limitClause = this.limitCount ? `LIMIT ${this,this.limitCount }` : ' ';
+
+    return `Select ${fields} from ${this.table} ${whereClause} ${orderByClause} ${limitClause};`
   }
+
+
 }
+
 
 function main() {
   const usersQuery = new QueryBuilder('users')
@@ -77,6 +97,7 @@ function main() {
     .where('age > 18')
     .where("country = 'Cri'") // Esto debe de hacer una condición AND
     .orderBy('name', 'ASC')
+    .orderBy("country", "DESC")
     .limit(10)
     .execute();
 
